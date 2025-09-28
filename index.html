@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Al Huda Center WWW.com</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri&display=swap" rel="stylesheet">
+<style>
+body {
+  margin:0; padding:0;
+  font-family:'Amiri', serif;
+  background-color:#000;
+  color:#00f;
+}
+.splash {
+  position:fixed; top:0; left:0; width:100%; height:100%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:35px; color:#00f;
+  background:linear-gradient(90deg,#00f,#0ff);
+  animation: splashAnim 3s forwards;
+  z-index:9999;
+}
+@keyframes splashAnim {
+  0% {opacity:0; transform: scale(0.5);}
+  50% {opacity:1; transform: scale(1.2);}
+  100% {opacity:0; transform: scale(1);}
+}
+.hidden { display:none; }
+.container { padding:20px; max-width:900px; margin:auto; }
+input, select, button { margin:5px 0; padding:10px; font-size:20px; border-radius:8px; }
+button { transition:0.3s; }
+button:hover { transform: translateY(-2px) scale(1.05); box-shadow:0 5px 15px rgba(0,0,0,0.3);}
+.btn-green { background:linear-gradient(45deg,#28a745,#0f9d58); color:#fff; border:none; cursor:pointer; }
+.btn-discount { margin:5px; padding:10px 20px; border:none; cursor:pointer; color:#fff; border-radius:8px; font-weight:bold;}
+.btn-percent { background:linear-gradient(45deg,#f39c12,#f1c40f);}
+.btn-grade { background:linear-gradient(45deg,#3498db,#1abc9c);}
+table { width:100%; border-collapse:collapse; margin-top:20px; }
+table, th, td { border:1px solid #fff; }
+th, td { padding:10px; text-align:center; font-size:20px; }
+.success { background-color:green; color:#fff; }
+.fail { background-color:red; color:#fff; }
+</style>
+</head>
+<body>
+
+<div class="splash" id="splash">بسم الله الرحمن الرحيم</div>
+
+<div class="container hidden" id="loginPage">
+  <h2>تسجيل الدخول</h2>
+  <input type="email" id="email" placeholder="أدخل بريدك الإلكتروني">
+  <button class="btn-green" onclick="login()">تسجيل الدخول</button>
+</div>
+
+<div class="container hidden" id="mainPage">
+  <h2>إضافة الطالب</h2>
+  <input type="text" id="studentName" placeholder="اسم الطالب">
+  <input type="text" id="course" placeholder="المقرر">
+  <input type="text" id="from" placeholder="من" style="width:45%">
+  <input type="text" id="to" placeholder="إلى" style="width:45%">
+  <input type="text" id="courseType" placeholder="نوع المقرر">
+  <br>
+  <label>اختر المستوى:</label>
+  <select id="levelSelect">
+    <option value="غير محدد">غير محدد</option>
+    <option value="تمهيدي">تمهيدي</option>
+    <option value="المستوى الأول">المستوى الأول</option>
+    <option value="المستوى الثاني">المستوى الثاني</option>
+    <option value="المستوى الثالث">المستوى الثالث</option>
+    <option value="المهرة">المهرة</option>
+    <option value="المدرسة">المدرسة</option>
+  </select>
+  <br>
+  <input type="number" id="finalGrade" placeholder="الدرجة النهائية">
+  <input type="text" id="afterDiscount" placeholder="الدرجة بعد الخصم" readonly>
+  <br>
+  <label>نوع الخصم:</label>
+  <button class="btn-green" id="btnPercentMain" onclick="showDiscount('percent')">خصم بالمئوية</button>
+  <button class="btn-green" id="btnGradeMain" onclick="showDiscount('grade')">خصم بالدرجة</button>
+  <div id="percentButtons" class="hidden">
+    <button class="btn-discount btn-percent" onclick="applyDiscount('percent','فتح')">فتح / شكل 10%</button>
+    <button class="btn-discount btn-percent" onclick="applyDiscount('percent','تنبيه')">تنبيه 5%</button>
+    <button class="btn-discount btn-percent" onclick="applyDiscount('percent','تجويد')">تجويد 2.5%</button>
+  </div>
+  <div id="gradeButtons" class="hidden">
+    <button class="btn-discount btn-grade" onclick="applyDiscount('grade','فتح')">فتح / شكل -1</button>
+    <button class="btn-discount btn-grade" onclick="applyDiscount('grade','تنبيه')">تنبيه -0.5</button>
+    <button class="btn-discount btn-grade" onclick="applyDiscount('grade','تجويد')">تجويد -0.25</button>
+  </div>
+  <br>
+  <button class="btn-green" onclick="addStudent()">إضافة طالب</button>
+
+  <h2>جداول الطلاب</h2>
+  <select id="tableSelect" onchange="showTable(this.value)">
+    <option value="غير محدد">غير محدد</option>
+    <option value="تمهيدي">تمهيدي</option>
+    <option value="المستوى الأول">المستوى الأول</option>
+    <option value="المستوى الثاني">المستوى الثاني</option>
+    <option value="المستوى الثالث">المستوى الثالث</option>
+    <option value="المهرة">المهرة</option>
+    <option value="المدرسة">المدرسة</option>
+  </select>
+  <div id="tablesContainer"></div>
+
+  <h2>إحصائيات الطلاب</h2>
+  <button class="btn-green" onclick="downloadPDF()">تنزيل PDF</button>
+  <button class="btn-green" onclick="downloadImage()">تنزيل صورة</button>
+</div>
+
+<script src="jspdf.min.js"></script>
+<script src="html2canvas.min.js"></script>
+
+<script>
+let splash = document.getElementById('splash');
+let loginPage = document.getElementById('loginPage');
+let mainPage = document.getElementById('mainPage');
+let emailInput = document.getElementById('email');
+let btnPercentMain = document.getElementById('btnPercentMain');
+let btnGradeMain = document.getElementById('btnGradeMain');
+let percentButtons = document.getElementById('percentButtons');
+let gradeButtons = document.getElementById('gradeButtons');
+
+setTimeout(() => {
+  splash.style.display='none';
+  if(localStorage.getItem('userEmail')){
+    mainPage.classList.remove('hidden');
+    renderTables();
+  } else {
+    loginPage.classList.remove('hidden');
+  }
+},3000);
+
+function login(){
+  let email = emailInput.value.trim();
+  if(!email){ alert('الرجاء إدخال بريد صحيح'); return; }
+  localStorage.setItem('userEmail', email);
+  loginPage.classList.add('hidden');
+  mainPage.classList.remove('hidden');
+  renderTables();
+}
+
+let students = JSON.parse(localStorage.getItem('students')||'{}');
+
+function showDiscount(type){
+  if(type==='percent'){
+    percentButtons.classList.remove('hidden');
+    gradeButtons.classList.add('hidden');
+  } else {
+    gradeButtons.classList.remove('hidden');
+    percentButtons.classList.add('hidden');
+  }
+}
+
+function applyDiscount(type,name){
+  let grade = parseFloat(document.getElementById('finalGrade').value);
+  if(isNaN(grade)) return alert('أدخل الدرجة النهائية أولاً');
+  let newGrade = grade;
+  if(type==='percent'){
+    if(name==='فتح') newGrade = grade*(1-0.10);
+    if(name==='تنبيه') newGrade = grade*(1-0.05);
+    if(name==='تجويد') newGrade = grade*(1-0.025);
+  } else {
+    if(name==='فتح') newGrade = grade-1;
+    if(name==='تنبيه') newGrade = grade-0.5;
+    if(name==='تجويد') newGrade = grade-0.25;
+  }
+  document.getElementById('afterDiscount').value = newGrade.toFixed(2);
+}
+
+function addStudent(){
+  let name=document.getElementById('studentName').value.trim();
+  let course=document.getElementById('course').value.trim();
+  let from=document.getElementById('from').value.trim();
+  let to=document.getElementById('to').value.trim();
+  let type=document.getElementById('courseType').value.trim();
+  let level=document.getElementById('levelSelect').value;
+  let finalGrade=parseFloat(document.getElementById('finalGrade').value);
+  let afterDiscount=parseFloat(document.getElementById('afterDiscount').value);
+  if(!name||!course||isNaN(finalGrade)||isNaN(afterDiscount)){ alert('اكمل جميع الحقول'); return; }
+  if(!students[level]) students[level]=[];
+  students[level].push({name,course,from,to,type,finalGrade,afterDiscount});
+  localStorage.setItem('students', JSON.stringify(students));
+  renderTables();
+  document.getElementById('studentName').value='';
+  document.getElementById('course').value='';
+  document.getElementById('from').value='';
+  document.getElementById('to').value='';
+  document.getElementById('courseType').value='';
+  document.getElementById('finalGrade').value='';
+  document.getElementById('afterDiscount').value='';
+  percentButtons.classList.add('hidden');
+  gradeButtons.classList.add('hidden');
+}
+
+function renderTables(){
+  let container=document.getElementById('tablesContainer');
+  container.innerHTML='';
+  for(let level in students){
+    let table=document.createElement('table');
+    table.innerHTML=`<tr>
+      <th>اسم الطالب</th><th>المقرر</th><th>من</th><th>إلى</th><th>نوع المقرر</th>
+      <th>الدرجة النهائية</th><th>بعد الخصم</th><th>ناجح</th><th>فاشل</th><th>حذف</th>
+    </tr>`;
+    students[level].forEach((s,i)=>{
+      let row=table.insertRow();
+      row.insertCell(0).innerText=s.name;
+      row.insertCell(1).innerText=s.course;
+      row.insertCell(2).innerText=s.from;
+      row.insertCell(3).innerText=s.to;
+      row.insertCell(4).innerText=s.type;
+      row.insertCell(5).innerText=s.finalGrade;
+      row.insertCell(6).innerText=s.afterDiscount;
+      let successBtn=row.insertCell(7); successBtn.innerHTML='<button onclick="markSuccess(\''+level+'\','+i+',this)">ناجح</button>';
+      let failBtn=row.insertCell(8); failBtn.innerHTML='<button onclick="markFail(\''+level+'\','+i+',this)">فاشل</button>';
+      let delBtn=row.insertCell(9); delBtn.innerHTML='<button onclick="deleteRow(\''+level+'\','+i+')">حذف</button>';
+    });
+    container.appendChild(document.createElement('h3')).innerText='المستوى: '+level;
+    container.appendChild(table);
+  }
+}
+
+function markSuccess(level,index,btn){
+  btn.parentElement.parentElement.className='success';
+}
+function markFail(level,index,btn){
+  btn.parentElement.parentElement.className='fail';
+}
+function deleteRow(level,index){
+  students[level].splice(index,1);
+  localStorage.setItem('students', JSON.stringify(students));
+  renderTables();
+}
+
+function showTable(level){
+  renderTables();
+}
+
+function downloadPDF(){
+  html2canvas(document.getElementById('tablesContainer')).then(canvas=>{
+    let imgData = canvas.toDataURL('image/png');
+    let pdf = new jsPDF();
+    let width = pdf.internal.pageSize.getWidth();
+    let height = pdf.internal.pageSize.getHeight();
+    pdf.addImage(imgData,'PNG',0,0,width,height);
+    pdf.save('students.pdf');
+  });
+}
+
+function downloadImage(){
+  html2canvas(document.getElementById('tablesContainer')).then(canvas=>{
+    let link=document.createElement('a');
+    link.download='students.png';
+    link.href=canvas.toDataURL();
+    link.click();
+  });
+}
+</script>
+
+</body>
+    </html>
